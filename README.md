@@ -1,7 +1,13 @@
-# BUU Dashboard v2.2.1
+# BUU Dashboard v2.3
 **Prepared by Dr. Mohd Syaufiq bin Abdul Latif** — Live Draft Proposal · Built using open web technologies · MyIPO Cloud integration pending.
 
 This is an independent prototype, not an official MyIPO system. The public repository and site contain 67 fictional records, simulated at 31 March 2027. Do not enter real internal, confidential, case, client, or personal data. No real email, names, internal correspondence or case references were imported or published. Data is processed locally in the browser's localStorage; no authenticated central storage, live access, or automatic imports are provided.
+
+## Version 2.3
+- Reporting year selector (2025, 2026, 2027 and available record years), default 2027; past reporting years are cut off at their year-end. The live Malaysia date updates at midnight using Asia/Kuala_Lumpur. Q1 2027 is explicitly preview data; select Live date (Malaysia) for a live report date or Choose date for a historical cutoff. The selected future year shows zero work until its start when live date is selected.
+- Agreements now have a searchable agreement number/title, officer and requesting division; type buttons show matching counts. An optional approved template URL can be mapped to an agreement type in Settings and carried into a new record. AI-assisted generation is not connected.
+- Agreement review performance: BUU elapsed time only (14 days proposed, configurable); separate Operations response intervals (recorded due date where provided, otherwise proposed 7 calendar days, configurable). The overall target is four calendar months from original receipt, clamping month-end dates. An approved extended date requires recorded justification/approval reference. Both original and effective targets remain visible. Outside-BUU time is never attributed as BUU review time; a late Operations response is evidence of a missed tracking target, not a finding of fault.
+- KPI links are placeholders until the approved official URL is supplied by ICT. All displayed targets and demo figures are illustrative.
 
 ## Version 2.2
 The home dashboard provides an annual workload snapshot with two donut charts (completion and workload mix) and five workstream completion charts. The denominator is work received in the reporting year plus work unfinished at the beginning of that year, limited to records received by the selected report date. Prior-year closed matters are excluded. The completion rate is completed ÷ total workload, not an official KPI or litigation win rate. Each workstream starts with the same annual workload scope as the home charts, with optional narrower date filters. Its summary and register always use the active scope. Detailed monitoring is expandable, and the work register remains available. The sidebar and home-card buttons use the same navigation function. Law Reform still requires selecting legislation first.
