@@ -1,7 +1,11 @@
-# BUU Dashboard v2.0
+# BUU Dashboard v2.1
 **Prepared by Dr. Mohd Syaufiq bin Abdul Latif** — Live Draft Proposal · Built using open web technologies · MyIPO Cloud integration pending.
 
 This is an independent prototype, not an official MyIPO system. The public repository and site contain 67 fictional records, simulated at 31 March 2027. Do not enter real internal, confidential, case, client, or personal data. No real email, names, internal correspondence or case references were imported or published. Data is processed locally in the browser's localStorage; no authenticated central storage, live access, or automatic imports are provided.
+
+## Version 2.1
+Home shows an aggregate management overview; workstream names in the summary open the same section as the sidebar. Litigation classifies the role separately from proceeding type, court/forum, IP area and legal capacity. The role categories are administrative tracking categories, not findings of jurisdiction or authority. Act 617 s. 3(3) concerns corporate capacity; Act 815 ss. 140–141 and 163 concern distinct statutory-office involvement and specified appeals. Appeals require case-specific review of the governing law, standing, appealability and any leave or authority. A subpoena is a witness/document process, not necessarily a claim against MyIPO. See the expandable case classification guide for source links. Legacy non-demo records retain unknown roles until manually classified. 
+Law Reform requires selecting an Act or explicitly choosing the all-legislation overview before opening its work register or dashboard. Seven principal laws are ordered with Act 617 and Act 815 first, followed by patents, copyright, industrial designs, geographical indications and layout-designs. Related regulations can be tracked under the relevant principal Act. One primary Act per record avoids double-counting; use the provisions field to mention other related laws.
 
 ## Workstreams
 1. **Agreements:** contract types including MOUs, LOUs, tenancy, supply/services, licences and SST. Digital SSPK sections reflect applicant/project lead, vendor representative, signed acceptance date, contract status/type, supporting-document checklist and acknowledgement. Additional controls cover schedules and signatory authority. Mark each item received, missing or not applicable; SSPK completeness also requires receipt date. Record when BUU requests additional documents or clarification and when received. 
