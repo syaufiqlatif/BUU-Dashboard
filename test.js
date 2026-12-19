@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),E=require('./engine.js');
+const base={reference:'A',subject:'Contoh',category:'Perjanjian',division:'Operasi',officer:'PUU',received:'2027-01-04',initial_stage:'buu',quality_check:'passed',procurement_referral:'na',events:[{date:'2027-01-10',stage:'ops',note:'Docs'},{date:'2027-01-20',stage:'buu',note:'Complete'},{date:'2027-01-24',stage:'done',note:'Reviewed'}]};
+const r=E.normalize(base);const m=E.measure(r,'2027-03-31','calendar',14);
+assert.deepEqual([m.buu,m.ops,m.outside,m.total,m.done,m.late],[10,10,10,20,true,false]);
+assert.equal(E.measure(r,'2027-01-15').stage,'ops');assert.equal(E.measure(r,'2027-01-15').buu,6);assert.equal(E.measure(r,'2027-01-03'),null);
+assert.equal(E.measure(r,'2027-03-31','calendar',9).late,true);assert.equal(E.days('2027-01-08','2027-01-11','weekday'),1);assert.equal(E.days('2027-01-08','2027-01-11','calendar'),3);
+assert.throws(()=>E.normalize({...base,received:'2027-02-30'}));assert.throws(()=>E.normalize({...base,events:[{date:'2027-01-02',stage:'ops',note:'X'}]}));assert.throws(()=>E.normalize({...base,events:[{date:'2027-01-05',stage:'ops',note:''}]}));assert.throws(()=>E.normalize({...base,events:[...base.events,{date:'2027-01-25',stage:'buu',note:'X'}]}));
+assert.deepEqual(E.importText(E.csv([r])),[r]);assert.deepEqual(E.importText(JSON.stringify([r])),[r]);assert.throws(()=>E.importText('foo,bar\na,b'));
+const d=E.demo(),a=E.analytics(d,'2027-03-31','calendar',14);assert.equal(d.length,54);assert.equal(a.received,a.completed+a.pending);assert.equal(a.a.reduce((s,x)=>s+x.m.total,0),a.buu+a.outside);assert.equal(a.outside,a.ops+a.proc+a.ext);assert.equal(E.analytics([],'2027-03-31','calendar',14).onTime,null);
+console.log('19 assertions passed. Demo summary:',JSON.stringify({...a,a:undefined}));
+const easy='reference,subject,category,division,officer,received,initial_stage,complete_received,returned_to_ops,waiting_reason,resumed,completed,quality_check,procurement_referral\nA,Contoh,Perjanjian,Operasi,PUU,2027-01-04,buu,,2027-01-10,Docs,2027-01-20,2027-01-24,passed,na';
+assert.equal(E.measure(E.importText(easy)[0],'2027-03-31').buu,10);
+assert.throws(()=>E.importText(easy.replace(',Docs,',',,')));
+console.log('2 additional template assertions passed.');
