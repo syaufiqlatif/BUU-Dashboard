@@ -1,7 +1,10 @@
-# BUU Dashboard v2.1
+# BUU Dashboard v2.2
 **Prepared by Dr. Mohd Syaufiq bin Abdul Latif** — Live Draft Proposal · Built using open web technologies · MyIPO Cloud integration pending.
 
 This is an independent prototype, not an official MyIPO system. The public repository and site contain 67 fictional records, simulated at 31 March 2027. Do not enter real internal, confidential, case, client, or personal data. No real email, names, internal correspondence or case references were imported or published. Data is processed locally in the browser's localStorage; no authenticated central storage, live access, or automatic imports are provided.
+
+## Version 2.2
+The home dashboard provides an annual workload snapshot with two donut charts (completion and workload mix) and five workstream completion charts. The denominator is work received in the reporting year plus work unfinished at the beginning of that year, limited to records received by the selected report date. Prior-year closed matters are excluded. The completion rate is completed ÷ total workload, not an official KPI or litigation win rate. Each workstream starts with its filtered completion summary. Detailed monitoring is expandable, and the work register remains available. The sidebar and home-card buttons use the same navigation function. Law Reform still requires selecting legislation first.
 
 ## Version 2.1
 Home shows an aggregate management overview; workstream names in the summary open the same section as the sidebar. Litigation classifies the role separately from proceeding type, court/forum, IP area and legal capacity. The role categories are administrative tracking categories, not findings of jurisdiction or authority. Act 617 s. 3(3) concerns corporate capacity; Act 815 ss. 140–141 and 163 concern distinct statutory-office involvement and specified appeals. Appeals require case-specific review of the governing law, standing, appealability and any leave or authority. A subpoena is a witness/document process, not necessarily a claim against MyIPO. See the expandable case classification guide for source links. Legacy non-demo records retain unknown roles until manually classified. 
