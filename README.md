@@ -63,3 +63,6 @@ The new sidebar module is separate from official workstream/KPI statistics. It s
 - All examples remain fictional. No new network integration or authentication was added.
 
 Tests: `node test.js`, `node draft-test.js`, and `node chart-test.cjs` (requires a working Chromium installation and Playwright).
+
+### v2.6.2 — Separate official KPI tracking
+Home and annual work totals, workload charts and drill-downs cover Agreements, Litigation, Law Reform and Legal Opinions only. The two MyIPO KPI indicators (mediation and legislative tabling) have a separate section; KPI reporting records are not counted as operational matters. The duplicate home completion chart was removed.
