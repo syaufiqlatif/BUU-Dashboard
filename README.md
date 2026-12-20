@@ -57,7 +57,7 @@ The new sidebar module is separate from official workstream/KPI statistics. It s
 
 ### v2.6 — Interactive analytics
 - Home has clickable totals, completion and deadline indicators, and a chart of the current next action owner for unfinished matters.
-- Select a dashboard pie slice, legend category, trend bar, stage, time allocation segment or annual progress bar to open its chart explorer. Change the grouping, switch between flat bars, shaded 3D-style bars and a proportional pie/donut, or select a category to drill further. Breadcrumbs return to an earlier level.
+- Select a dashboard pie slice, legend category, trend bar, stage, time allocation segment or annual progress bar to open its chart explorer. Change the grouping, switch between the shaded bar chart and proportional pie chart, or select a category to drill further. Breadcrumbs return to an earlier level.
 - The explorer uses the same reporting cutoff and filters as the originating chart. Each view lists the contributing records and offers local CSV download. Time allocation charts weight records by the recorded days with the selected party, not by the number of records.
 - KPI reporting records are separate from official indicator achievement; waiting for a party does not itself establish delay or fault.
 - All examples remain fictional. No new network integration or authentication was added.

@@ -43,7 +43,7 @@
    let offset=0,stops=gs.filter(g=>g.n>0).map(g=>{let start=offset;offset+=g.n/sum*100;return g.color+' '+start+'% '+offset+'%';});
    html='<div class="explore-pie-layout"><button type="button" id="explore-donut" class="explore-donut" style="background:'+(sum?'conic-gradient('+stops.join(',')+')':'#dce4e8')+'" aria-label="Pie chart, select a slice or use the list of categories"><span><strong>'+sum+'</strong><small>'+esc(c.unit)+'</small></span></button>'+legendHtml+'</div>';
   }else{
-   html='<div class="explore-bars '+(mode==='depth'?'depth-bars':'flat-bars')+'">'+gs.map((g,i)=>btn(g,i,'<span class="explore-bar-label">'+esc(g.label)+'</span><span class="explore-track"><i style="--bar-color:'+g.color+';width:'+g.n/max*100+'%"></i></span><strong>'+g.n+'</strong><small>'+(sum?Math.round(g.n/sum*100):0)+'%</small>','explore-bar')).join('')+'</div>';
+   html='<div class="explore-bars depth-bars">'+gs.map((g,i)=>btn(g,i,'<span class="explore-bar-label">'+esc(g.label)+'</span><span class="explore-track"><i style="--bar-color:'+g.color+';width:'+g.n/max*100+'%"></i></span><strong>'+g.n+'</strong><small>'+(sum?Math.round(g.n/sum*100):0)+'%</small>','explore-bar')).join('')+'</div>';
   }
   $('#chart-graphic').innerHTML=html;
   let donut=$('#explore-donut'); if(donut)donut.onclick=e=>{if(e.detail===0){let first=$('#chart-graphic [data-chart-slice]');first?.focus();return;}let g=hitRing(e,donut,gs);if(g)drill(g);else $('#chart-graphic [data-chart-slice]')?.focus();};
