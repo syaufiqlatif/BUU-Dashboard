@@ -69,3 +69,8 @@ Home and annual work totals, workload charts and drill-downs cover Agreements, L
 
 ### v2.6.3 — Compact home overview
 Home now starts with Types of work and individual workstream charts. The overall cards and waiting-for panel were removed from Home; Annual Statistics and workstream details retain the underlying data. The two compact KPI previews show known targets or the expected month, with explicit unknown status rather than fabricated numbers. Detailed KPI controls stay in the KPI dashboard.
+
+### v2.6.4 — Workflow Guidelines
+Each of the five workstreams has a **Workflow Guidelines** button immediately below Reporting year. Home and Annual Statistics provide the combined reference list. The module-specific dialog lists only that workstream's PDFs; each published document has Open PDF and Download actions. The guide is independent of reporting year until the maintainer publishes a new version.
+
+For a shared public demonstration, place approved public/sanitised PDFs under `guidelines/` in the repository and add their titles and relative paths to `guidelines/catalog.json`. Example entry for `agreement`: `{"title":"Agreement review workflow","file":"guidelines/agreement-review.pdf","version":"2027"}`. Use simple letters/numbers/hyphens/underscores for file names and optional subfolders. Commit both the files and catalog together. The five empty arrays initially show "No guideline uploaded yet"; no official SOP is invented. Verify links after deployment. A "Preview a demo PDF" option is browser-tab-only; it does not upload or retain files after reload. Do not put confidential MyIPO documents in public GitHub or this prototype. For actual staff use, host approved internal guidelines behind MyIPO authentication and access controls.

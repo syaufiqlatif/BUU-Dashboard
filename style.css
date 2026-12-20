@@ -66,3 +66,30 @@ dialog.chart-explorer{border:0;background:#f3f7f8;border-radius:18px;padding:0;w
 @media(max-width:350px){.kpi-preview{grid-template-columns:1fr;gap:5px}.kpi-preview-top{grid-row:auto;margin-bottom:5px}.kpi-mini-track,.kpi-preview-count{grid-column:1}} 
 
 .kpi-preview .calendar-icon b{font-size:13px;letter-spacing:-.4px}
+
+/* Workflow guideline reference, directly below reporting year. */
+.workflow-toolbar{margin:-3px 0 17px}
+.workflow-button{display:inline-flex;align-items:center;gap:10px;background:var(--navy);color:white;border:1px solid var(--navy);padding:10px 14px;min-height:46px;border-radius:10px;font-weight:750;text-align:left;white-space:normal}
+.workflow-button:hover{background:var(--navy2);border-color:var(--navy2)}
+.workflow-icon,.workflow-file-icon{flex:none;display:grid;place-items:center;font-size:10px;font-weight:850;letter-spacing:.3px;border-radius:5px;padding:6px 5px;background:#f1d79d;color:var(--navy)}
+.workflow-arrow{margin-left:8px;font-size:18px}
+#workflow-dialog{width:min(650px,calc(100% - 24px));padding:20px}
+#workflow-dialog .modalhead{margin-bottom:5px;gap:12px}
+#workflow-dialog .modalhead h2{font-size:20px;margin:0}
+#workflow-status{margin-top:0;color:var(--muted)}
+.workflow-group{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:#f8fafb}
+.workflow-group h3{margin:0 0 6px;font-size:15px}
+.workflow-empty{margin:0;color:var(--muted);font-size:13px}
+.workflow-document{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;background:white;border:1px solid var(--line);border-radius:8px;padding:10px}
+.workflow-document-info{flex:1;min-width:0;overflow-wrap:anywhere}
+.workflow-document-info small{display:block;color:var(--muted)}
+.workflow-links{display:flex;flex-wrap:wrap;gap:6px}
+.workflow-link{display:inline-flex;align-items:center;min-height:40px;padding:7px 10px;border:1px solid #cfdbe1;border-radius:7px;background:white;color:var(--navy);font-size:13px;font-weight:700;text-decoration:none}
+.workflow-link:hover{border-color:var(--teal);color:var(--teal)}
+.workflow-demo{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+.workflow-demo summary{cursor:pointer;color:var(--teal);font-weight:700}
+.workflow-demo p{font-size:13px;color:var(--muted)}
+.workflow-upload{display:flex;flex-direction:column;gap:9px}
+.workflow-upload input{max-width:100%}
+@media(max-width:520px){.workflow-button{width:100%}.workflow-arrow{margin-left:auto}.workflow-links{width:100%}#workflow-dialog{padding:15px}}
+@media print{.workflow-toolbar{display:none!important}}
