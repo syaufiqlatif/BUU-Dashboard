@@ -54,3 +54,12 @@ The new sidebar module is separate from official workstream/KPI statistics. It s
 - Generate a first draft with explicit missing placeholders; download an editable .docx, copy text, or download the reusable template. Pasted/demo text is exported as a new basic Word document; a loaded Word template uses its original package with changes only to the selected fields.
 - Draft creation is not approval. Review checklist and linked Agreement register provide handoff; no workflow status changes automatically. Inputs and files are memory-only and not retained after reload; only explicitly saved agreement register records are persisted.
 - Optional AI review prompt is generated locally and can be copied to an authorised enterprise AI service. No LLM API call, automatic assessment, or transmission is implemented. Public GitHub is for fictional/sanitised samples only. Internal ICT approval, approved version-controlled templates and a secured private service are required for production.
+
+### v2.6 — Interactive analytics
+- Home has clickable totals, completion and deadline indicators, and a chart of the current next action owner for unfinished matters.
+- Select a dashboard pie slice, legend category, trend bar, stage, time allocation segment or annual progress bar to open its chart explorer. Change the grouping, switch between flat bars, shaded 3D-style bars and a proportional pie/donut, or select a category to drill further. Breadcrumbs return to an earlier level.
+- The explorer uses the same reporting cutoff and filters as the originating chart. Each view lists the contributing records and offers local CSV download. Time allocation charts weight records by the recorded days with the selected party, not by the number of records.
+- KPI reporting records are separate from official indicator achievement; waiting for a party does not itself establish delay or fault.
+- All examples remain fictional. No new network integration or authentication was added.
+
+Tests: `node test.js`, `node draft-test.js`, and `node chart-test.cjs` (requires a working Chromium installation and Playwright).
