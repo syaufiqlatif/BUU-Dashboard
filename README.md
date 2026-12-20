@@ -66,3 +66,6 @@ Tests: `node test.js`, `node draft-test.js`, and `node chart-test.cjs` (requires
 
 ### v2.6.2 — Separate official KPI tracking
 Home and annual work totals, workload charts and drill-downs cover Agreements, Litigation, Law Reform and Legal Opinions only. The two MyIPO KPI indicators (mediation and legislative tabling) have a separate section; KPI reporting records are not counted as operational matters. The duplicate home completion chart was removed.
+
+### v2.6.3 — Compact home overview
+Home now starts with Types of work and individual workstream charts. The overall cards and waiting-for panel were removed from Home; Annual Statistics and workstream details retain the underlying data. The two compact KPI previews show known targets or the expected month, with explicit unknown status rather than fabricated numbers. Detailed KPI controls stay in the KPI dashboard.

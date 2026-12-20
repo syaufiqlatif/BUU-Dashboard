@@ -70,17 +70,9 @@
  function legendBind(root,title,rows,dim,labels){if(!root)return;[...root.querySelectorAll('.perf-legend>div')].forEach((el,i)=>{let label=labels[i];if(label!==undefined)action(el,label,rows.filter(x=>dimensions[dim][1](x)===label),chooseNext(rows,dim),'From '+title);});}
  function exploreHint(root){if(!root||root.querySelector(':scope > .explore-hint'))return;let h=document.createElement('span');h.className='explore-hint';h.textContent='Select chart to view details ↗';root.append(h);}
  function home(){
-  let rows=allRows(),done=rows.filter(x=>x.m.done),pending=rows.filter(x=>!x.m.done),late=pending.filter(x=>x.m.deadline==='overdue'),outside=pending.filter(x=>x.m.owner!=='buu'),pct=rows.length?Math.round(done.length/rows.length*100):0;
-  let metrics=[['Total work',rows,rows.length,'Includes unfinished work from earlier years','blue','workstream'],['Completed',done,done.length,rows.length?pct+'% of total work':'No records','green','workstream'],['Not yet completed',pending,pending.length,'Still being handled or waiting','amber','owner'],['Missed deadlines',late,late.length,'Action deadline has passed','red','workstream']];
-  $('#management-metrics').innerHTML=metrics.map(([label,rs,n,sub,cls],i)=>'<button type="button" class="management-tile '+cls+'" data-metric="'+i+'"><span>'+label+'</span><strong>'+n+'</strong><small>'+sub+'</small><b aria-hidden="true">↗</b></button>').join('');
-  $$('#management-metrics button').forEach((b,i)=>{let [label,rs,,, ,dim]=metrics[i];b.onclick=()=>open(label,rs,dim);});
-  let order=['Completed','Not yet completed'];
+  let rows=allRows(),order=['Completed','Not yet completed'];
   let mods=operationalModules().map(([k,m])=>m.name);ring($('#home-mix .perf-pie'),'Types of work',rows,'workstream',mods);legendBind($('#home-mix'),'Types of work',rows,'workstream',mods);exploreHint($('#home-mix'));
-  $$('#cluster-grid .cluster-card').forEach((el,i)=>{let k=el.dataset.cluster,rs=rows.filter(x=>x.r.module===k);ring(el.querySelector('.perf-pie'),M[k].name,rs,'status',order);legendBind(el,M[k].name,rs,'status',order);action(el.querySelector('.cluster-foot>span'),M[k].name+' — missed deadlines',rs.filter(x=>x.m.deadline==='overdue'),'division');});
-  let gs=groups(pending,'owner'),max=Math.max(1,...gs.map(g=>g.n));
-  $('#management-wait').innerHTML='<div class="management-wait-head"><div><h2>Who are we waiting for?</h2><p>'+pending.length+' unfinished matters · select a bar to see the records</p></div><button class="secondary" id="all-wait">Explore all →</button></div><div class="wait-rows">'+(gs.length?gs.map((g,i)=>'<button class="wait-row" data-wait-group="'+i+'"><span>'+esc(g.label)+'</span><span class="wait-track"><i style="width:'+g.n/max*100+'%;background:'+g.color+'"></i></span><strong>'+g.n+'</strong></button>').join(''):'<p class="empty">No unfinished matters.</p>')+'</div><div class="management-insight"><strong>'+outside.length+' matter(s)</strong> currently need action outside BUU. <strong>'+late.length+' matter(s)</strong> have missed their recorded action deadline. These groups may overlap. Current responsibility does not establish the cause of delay.</div>';
-  $('#all-wait').onclick=()=>open('Who are we waiting for?',pending,'owner','Current next action, not an automatic finding of fault.');
-  $$('#management-wait [data-wait-group]').forEach(b=>{let g=gs[+b.dataset.waitGroup];b.onclick=()=>open('Who are we waiting for?',pending,'owner','Current next action, not an automatic finding of fault.',null,'records',g);});
+  $$('#cluster-grid .cluster-card').forEach(el=>{let k=el.dataset.cluster,rs=rows.filter(x=>x.r.module===k);ring(el.querySelector('.perf-pie'),M[k].name,rs,'status',order);legendBind(el,M[k].name,rs,'status',order);action(el.querySelector('.cluster-foot>span'),M[k].name+' — missed deadlines',rs.filter(x=>x.m.deadline==='overdue'),'division');});
  }
  function module(){
   let a=analysis(),rows=a.a,m=M[mod],order=['Completed','Not yet completed'];
