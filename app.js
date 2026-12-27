@@ -9,7 +9,7 @@ const dateFmt=s=>s?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',
 function today(){let a=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kuala_Lumpur',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>a.find(x=>x.type===k).value).join('-');}
 function opt(values,selected='',blank=''){return (blank?'<option value="">'+esc(blank)+'</option>':'')+values.map(x=>{let [v,l]=Array.isArray(x)?x:[x,x];return '<option value="'+esc(v)+'"'+(v===selected?' selected':'')+'>'+esc(l)+'</option>';}).join('');}
 let toastTimer;function toast(s){$('#toast').textContent=s;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,6000);}
-function save(){try{localStorage.setItem(key,JSON.stringify({data,settings,asof:$('#asof').value,reportYear,dateMode,period:$('#period').value}));}catch(e){toast('Browser storage failed; export a backup.');}}
+function save(nextData=data,nextPeriod=$('#period').value){try{localStorage.setItem(key,JSON.stringify({data:nextData,settings,asof:$('#asof').value,reportYear,dateMode,period:nextPeriod}));return true;}catch(e){toast('Browser storage failed; export a backup.');return false;}}
 function target(k){return settings.sla[k]??null;}
 function baseDate(){return dateMode==='today'?today():dateMode==='preview'?'2027-03-31':Number.isFinite(E.stamp($('#asof').value))?$('#asof').value:today();}
 function asof(){let end=reportYear+'-12-31',d=baseDate();return d>end?end:d;}
@@ -164,8 +164,48 @@ function clearFilters(){for(let id of ['division','type','officer','status-filte
 $('#template-type').innerHTML=opt(Object.entries(M).map(([k,v])=>[k,v.name]));
 $('#template').onclick=()=>{let k=$('#template-type').value,m=M[k],r=E.demo().find(x=>x.module===k);let cols=[...E.headers.slice(0,13),...m.fields.map(x=>x[0]),...(k==='agreement'?E.checklist.map(([n])=>'ck_'+n):[]),'events'];let v=cols.map(c=>c==='events'?'':c.startsWith('ck_')?'pending':c==='initial_stage'?'received':c==='due'?'':r[c]??r.details[c]??'');let quote=x=>'"'+String(x).replace(/"/g,'""')+'"';download('BUU-'+k+'-template.csv','\ufeff'+cols.join(',')+'\r\n'+v.map(quote).join(','),'text/csv;charset=utf-8');};
 $('#export-all').onclick=()=>download('BUU-all-records.csv','\ufeff'+E.csv(data),'text/csv;charset=utf-8');$('#export-json').onclick=()=>download('BUU-backup.json',JSON.stringify(data,null,2),'application/json');$('#export-filter').onclick=()=>download('BUU-'+mod+'-filtered.csv','\ufeff'+E.csv(registryRows().map(x=>x.r)),'text/csv;charset=utf-8');
-$('#preview').onclick=async()=>{let out=$('#import-review');out.textContent='Validating…';importRows=null;try{let files=[...$('#files').files],rows=[];if(!files.length&&!$('#paste').value.trim())throw Error('Choose a file or paste records.');for(let f of files){if(f.size>5*1024*1024)throw Error(f.name+': maximum 5 MB.');try{rows.push(...E.importText(await f.text()));}catch(e){throw Error(f.name+': '+e.message);}}if($('#paste').value.trim())rows.push(...E.importText($('#paste').value));let ids=new Set();for(let r of rows){if(ids.has(r.reference))throw Error('Duplicate reference in batch: '+r.reference);ids.add(r.reference);}if(!rows.length)throw Error('No records.');let updates=rows.filter(r=>data.some(x=>x.reference===r.reference)).length;importRows=rows;out.innerHTML='<div class="insight"><b>'+rows.length+' valid record(s)</b><br>'+(rows.length-updates)+' new · '+updates+' will replace existing records and complete history.<br>Includes: '+esc([...new Set(rows.map(x=>M[x.module].name))].join(', '))+'</div><button class="primary" id="confirm-import" style="margin-top:10px">Save checked records</button>';}catch(e){out.innerHTML='<p class="error">'+esc(e.message)+'</p>';}};
-$('#import-review').onclick=ev=>{if(ev.target.id!=='confirm-import'||!importRows)return;let map=new Map(data.map(r=>[r.reference,r]));for(let r of importRows)map.set(r.reference,r);data=[...map.values()];let n=importRows.length;importRows=null;$('#period').value='annual-workload';save();refreshOpts();$('#import-review').textContent=n+' records saved locally.';$('#files').value='';$('#paste').value='';render();toast('Uploaded records saved.');};
+let importCheck=0;
+function invalidateImport(){
+ importCheck++;importRows=null;
+ $('#import-review').textContent='Input changed. Check uploaded records again before saving.';
+}
+$('#files').addEventListener('change',invalidateImport);
+$('#paste').addEventListener('input',invalidateImport);
+$('#preview').onclick=async()=>{
+ const out=$('#import-review'),check=++importCheck;importRows=null;out.textContent='Validating…';
+ try{
+  const files=[...$('#files').files],pasted=$('#paste').value,base=data,stored=localStorage.getItem(key),rows=[];
+  if(!files.length&&!pasted.trim())throw Error('Choose a file or paste records.');
+  for(const f of files){
+   if(f.size>5*1024*1024)throw Error(f.name+': maximum 5 MB.');
+   try{rows.push(...E.importText(await f.text()));}catch(e){throw Error(f.name+': '+e.message);}
+   if(check!==importCheck)return;
+  }
+  if(pasted.trim())rows.push(...E.importText(pasted));
+  if(check!==importCheck)return;
+  if(base!==data||stored!==localStorage.getItem(key))throw Error('Records changed during validation. Check them again.');
+  const plan=E.planImport(base,rows);
+  importRows={plan,base,stored};
+  const examples=plan.replaced.slice(0,20).map(r=>'<li>'+esc(r.reference)+' — '+r.previousEvents+' existing event(s) → '+r.incomingEvents+' incoming event(s)</li>').join('');
+  const extra=plan.replaced.length>20?'<p>Plus '+(plan.replaced.length-20)+' further replacement(s).</p>':'';
+  out.innerHTML='<div class="insight"><b>'+rows.length+' valid record(s)</b><br>'+plan.added.length+' new · '+plan.replaced.length+' replacements · '+plan.unchanged.length+' unchanged.<br>Includes: '+esc([...new Set(rows.map(x=>M[x.module].name))].join(', '))+'</div>'+
+   (plan.replaced.length?'<p><strong>Replacement overwrites the full existing record and event history.</strong> Review these references and export a JSON backup first.</p><ul>'+examples+'</ul>'+extra:'')+
+   (plan.added.length||plan.replaced.length?'<button class="primary" id="confirm-import" style="margin-top:10px">Save checked records</button>':'<p>All records already match. Nothing to save.</p>');
+ }catch(e){if(check===importCheck){importRows=null;out.innerHTML='<p class="error">'+esc(e.message)+'</p>';}}
+};
+$('#import-review').onclick=ev=>{
+ if(ev.target.id!=='confirm-import'||!importRows)return;
+ const out=$('#import-review'),{plan,base,stored}=importRows;
+ importRows=null;importCheck++;
+ try{
+  if(base!==data||stored!==localStorage.getItem(key))throw Error('Records changed after the preview. Check uploaded records again.');
+  if(!save(plan.next,'annual-workload'))throw Error('Import not saved. Existing records are unchanged. Export a backup and try again.');
+  data=plan.next;const n=plan.added.length+plan.replaced.length;
+  $('#period').value='annual-workload';refreshOpts();
+  out.textContent=n+' records saved locally. '+plan.unchanged.length+' unchanged.';
+  $('#files').value='';$('#paste').value='';render();toast('Uploaded records saved.');
+ }catch(e){out.innerHTML='<p class="error">'+esc(e.message)+'</p>';}
+};
 for(let id of ['clear-demo','restore-demo'])$('#'+id).onclick=()=>{if(!confirm('Replace the local v2 dataset? Export a backup first if needed.'))return;data=id==='clear-demo'?[]:E.demo();$('#period').value=id==='clear-demo'?'all':'annual-workload';dateMode=id==='clear-demo'?'today':'preview';reportYear='2027';$('#asof').value=id==='clear-demo'?today():'2027-03-31';clearFilters();save();refreshOpts();render();toast('Dataset updated.');};
 function loadSettings(){$('#mode').value=settings.mode;$('#ops-sla').value=settings.opsTarget;$('#template-map-type').innerHTML=opt(M.agreement.types);$('#template-map-url').value=settings.templates?.[$('#template-map-type').value]||'';$('#agreement-sla').value=settings.sla.agreement;$('#opinion-sla').value=settings.sla.opinion;for(let k of Object.keys(M))$('#annual-'+k).value=settings.annual[k];$('#kpi-url').value=settings.kpiURL;}
 $('#settings-form').onsubmit=ev=>{ev.preventDefault();try{let u=$('#kpi-url').value.trim();if(u&&new URL(u).protocol!=='https:')throw Error('Enter an HTTPS URL.');settings={...settings,mode:$('#mode').value,opsTarget:Number($('#ops-sla').value),sla:{agreement:Number($('#agreement-sla').value),opinion:Number($('#opinion-sla').value)},annual:Object.fromEntries(Object.keys(M).map(k=>[k,Number($('#annual-'+k).value)])),kpiURL:u};save();render();toast('Reporting targets saved.');}catch(e){toast(e.message);}};
