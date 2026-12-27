@@ -71,8 +71,26 @@ function sspkComplete(r){return r.module==='agreement'&&!!r.details.sspk_receive
 const headers=['reference','module','subject','type','division','officer','received','initial_stage','due','next_action','source_url','quality','referral','details','events'];
 function parseDelimited(t,sep){t=t.replace(/^\ufeff/,'');let rows=[],row=[],field='',q=false;for(let i=0;i<t.length;i++){let c=t[i];if(q){if(c==='"'&&t[i+1]==='"'){field+='"';i++;}else if(c==='"')q=false;else field+=c;}else if(c==='"'&&!field)q=true;else if(c===sep){row.push(field);field='';}else if(c==='\r'||c==='\n'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(field);if(row.some(x=>x.trim()))rows.push(row);row=[];field='';}else field+=c;}if(q)throw Error('Unclosed CSV quotation.');row.push(field);if(row.some(x=>x.trim()))rows.push(row);return rows;}
 function importText(t){if(t.trim().startsWith('[')){let a=JSON.parse(t);if(!Array.isArray(a))throw Error('JSON must be a list.');return a.map((r,i)=>{try{return normalize(r)}catch(e){throw Error('Record '+(i+1)+': '+e.message)}});}
- let rows=parseDelimited(t,t.split(/\r?\n/)[0].includes('\t')?'\t':',');if(rows.length<2)throw Error('Include headers and at least one record.');let h=rows.shift().map(x=>x.trim().toLowerCase());for(const k of headers.slice(0,8))if(!h.includes(k))throw Error('Required column: '+k);
+ let rows=parseDelimited(t,t.split(/\r?\n/)[0].includes('\t')?'\t':',');if(rows.length<2)throw Error('Include headers and at least one record.');let h=rows.shift().map(x=>x.trim().toLowerCase());if(h.some(x=>!x))throw Error('CSV headers must not be empty.');if(new Set(h).size!==h.length)throw Error('Duplicate CSV column names.');for(const k of headers.slice(0,8))if(!h.includes(k))throw Error('Required column: '+k);
  return rows.map((r,i)=>{try{if(r.length!==h.length)throw Error('Incorrect number of columns.');return normalize(Object.fromEntries(h.map((k,j)=>[k,r[j]??''])))}catch(e){throw Error('Row '+(i+2)+': '+e.message)}});
+}
+// Build an import plan without changing the existing data. Explicitly separate
+// new, changed and already-identical records; never move an existing reference
+// to a different workstream during bulk import.
+function planImport(existing,incoming){
+ if(!Array.isArray(incoming)||!incoming.length)throw Error('No records.');
+ const byRef=new Map(existing.map(r=>[r.reference,r])),seen=new Set();
+ const added=[],replaced=[],unchanged=[],next=new Map(byRef);
+ for(const r of incoming){
+  if(seen.has(r.reference))throw Error('Duplicate reference in batch: '+r.reference);
+  seen.add(r.reference);
+  const old=byRef.get(r.reference);
+  if(old&&old.module!==r.module)throw Error('Reference '+r.reference+' belongs to another workstream. Use a unique reference or correct the original record.');
+  if(!old){added.push(r.reference);next.set(r.reference,r);}
+  else if(JSON.stringify(old)===JSON.stringify(r)){unchanged.push(r.reference);}
+  else{replaced.push({reference:r.reference,previousEvents:old.events.length,incomingEvents:r.events.length});next.set(r.reference,r);}
+ }
+ return {added,replaced,unchanged,next:[...next.values()]};
 }
 function csv(records){const safe=(x)=>{let s=String(x??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};return [headers.join(','),...records.map(r=>headers.map(k=>safe(['details','events'].includes(k)?JSON.stringify(r[k]):r[k])).join(','))].join('\r\n');}
 function date(n){return new Date(Date.UTC(2027,0,1+n)).toISOString().slice(0,10);}
@@ -92,5 +110,5 @@ function upgradeDemoAgreement(r){if(r.module!=='agreement'||r.details.agreement_
 const oldKpiFingerprints=["1042:160581089","749:4036570286","835:3953750087","850:2558201717","849:1188973822","804:3420441753"];
 const oldLawFingerprints={"1870:4101828293":0,"1580:3665135544":1,"1700:40954402":2,"1714:3001257975":3,"1722:3041657203":4,"1720:3547941613":5,"1870:1516951635":6,"1617:566787838":7,"1710:964784033":8,"1691:1826927681":9,"1942:1944688557":0,"1586:1950946218":1,"1694:1056622978":2,"1696:132903695":3,"1710:2449667590":4,"1694:4013793385":5,"1854:3460844366":6,"1782:4116700057":8,"1697:2242222857":9};
 function upgradeDemoPortfolio(records){let d=demo(),oldKpi=records.filter(r=>r.module==='kpi'),matches=oldKpi.length===6&&oldKpi.every(r=>oldKpiFingerprints.includes(demoFingerprint(r)));return (matches?[...records.filter(r=>r.module!=='kpi'),...d.filter(r=>r.module==='kpi')]:records).map(r=>{if(r.module!=='amendment')return r;let i=oldLawFingerprints[demoFingerprint(r)];if(i===undefined)return r;let sample=d.filter(x=>x.module==='amendment')[i];return normalize({...r,type:r.type===laws.at(-1)?sample.type:r.type,subject:r.type===laws.at(-1)?sample.subject:r.subject,details:sample.details});});}
-return{modules,OWNER,ipAreas,laws,instrumentKinds,milestoneDefs,milestoneStatuses,milestoneProgress,expectedTarget,upgradeDemoPortfolio,caseRoles,caseEntities,caseRole,upgradeDemoRole,upgradeDemoAgreement,checklist,headers,stamp,days,normalize,measure,analytics,annualWorkload,addMonths,agreementTiming,sspkComplete,importText,csv,demo};
+return{modules,OWNER,ipAreas,laws,instrumentKinds,milestoneDefs,milestoneStatuses,milestoneProgress,expectedTarget,upgradeDemoPortfolio,caseRoles,caseEntities,caseRole,upgradeDemoRole,upgradeDemoAgreement,checklist,headers,stamp,days,normalize,measure,analytics,annualWorkload,addMonths,agreementTiming,sspkComplete,importText,planImport,csv,demo};
 });
