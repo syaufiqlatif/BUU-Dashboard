@@ -93,3 +93,21 @@ dialog.chart-explorer{border:0;background:#f3f7f8;border-radius:18px;padding:0;w
 .workflow-upload input{max-width:100%}
 @media(max-width:520px){.workflow-button{width:100%}.workflow-arrow{margin-left:auto}.workflow-links{width:100%}#workflow-dialog{padding:15px}}
 @media print{.workflow-toolbar{display:none!important}}
+
+/* Performance summary: fit charts and legends to the card, not the viewport. */
+.perf-chart-layout,.cluster-body,.module-pie-layout{flex-wrap:wrap;min-width:0}
+.perf-chart-layout>.perf-legend,.cluster-counts,.module-summary-legend{flex:1 1 190px;min-width:0;max-width:100%}
+.perf-legend>div{grid-template-columns:9px minmax(0,1fr) max-content max-content;gap:8px;align-items:start}
+.perf-legend>div>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+.perf-legend strong,.perf-legend small{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.perf-legend .perf-dot{margin-top:3px}
+.module-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%);align-items:center;gap:14px 24px}
+.module-summary-main,.module-summary-extra{min-width:0}
+.module-summary-extra{grid-template-columns:repeat(2,minmax(0,1fr))}
+.module-summary-extra>div{min-width:0;overflow-wrap:anywhere}
+.module-summary>.explore-hint{grid-column:1/-1;margin-top:0;align-self:auto}
+.cluster-foot{flex-wrap:wrap}
+@media(max-width:1000px){.module-summary{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.cluster-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:360px){.perf-legend>div{grid-template-columns:8px minmax(0,1fr) max-content max-content;gap:5px}}
+@media print{.module-summary{grid-template-columns:minmax(0,1fr) minmax(0,40%)}}
