@@ -36,7 +36,7 @@ const workColors={agreement:'#346a94',litigation:'#8b6fb0',amendment:'#299b94',o
 const percentage=(n,total)=>total?Math.round(n/total*100):null;
 function pctLabel(n,total){let x=percentage(n,total);return x===null?'—':x+'%';}
 function pie(parts,center,caption,klass=''){let total=parts.reduce((sum,x)=>sum+x.n,0),offset=0,stops=parts.filter(x=>x.n>0).map(x=>{let next=offset+x.n/total*100;let p=x.color+' '+offset+'% '+next+'%';offset=next;return p;});let background=total?'conic-gradient('+stops.join(',')+')':'#dce4e8';let aria=parts.map(x=>x.label+': '+x.n).join(', ');return '<div class="perf-pie '+klass+'" role="img" aria-label="'+esc(aria)+'" style="background:'+background+'"><div class="pie-center"><strong>'+esc(center)+'</strong><small>'+esc(caption)+'</small></div></div>';}
-function legend(parts,total){return '<div class="perf-legend">'+parts.map(x=>'<div><span class="perf-dot" style="background:'+x.color+'"></span><span>'+esc(x.label)+'</span><strong>'+x.n+'</strong><small>'+pctLabel(x.n,total)+'</small></div>').join('')+'</div>';}
+function legend(parts,total){return '<div class="perf-legend">'+parts.map(x=>'<div><span class="perf-legend-label"><span class="perf-dot" style="background:'+x.color+'"></span><span>'+esc(x.label)+'</span></span><span class="perf-legend-values"><strong>'+x.n+'</strong><small>'+pctLabel(x.n,total)+'</small></span></div>').join('')+'</div>';}
 function statusParts(done,pending){return [{label:'Completed',n:done,color:statusColors.done},{label:'Not yet completed',n:pending,color:statusColors.pending}];}
 const operationalModules=()=>Object.entries(M).filter(([k])=>k!=='kpi');
 function renderHome(){
