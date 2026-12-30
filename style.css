@@ -94,17 +94,23 @@ dialog.chart-explorer{border:0;background:#f3f7f8;border-radius:18px;padding:0;w
 @media(max-width:520px){.workflow-button{width:100%}.workflow-arrow{margin-left:auto}.workflow-links{width:100%}#workflow-dialog{padding:15px}}
 @media print{.workflow-toolbar{display:none!important}}
 
-/* Performance summaries: group label and values so they wrap as units. */
+/* Performance summaries: reserve independent label and numeric columns.
+   Switch to stacked rows for narrow cards, not just narrow screens. */
 .perf-chart-layout,.cluster-body,.module-pie-layout{flex-wrap:wrap;min-width:0}
 .perf-chart-layout>.perf-legend,.cluster-counts,.module-summary-legend{flex:1 1 200px;min-width:0;max-width:100%}
-.perf-legend{min-width:0;max-width:100%}
-.perf-legend>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px;row-gap:4px;min-width:0}
-.perf-legend-label{display:flex;align-items:flex-start;gap:7px;flex:1 1 135px;min-width:0;max-width:100%}
+.perf-legend{min-width:0;max-width:100%;container-name:performance-legend;container-type:inline-size}
+.perf-legend>div{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:start;gap:5px 14px;min-width:0}
+.perf-legend-label{display:grid;grid-template-columns:9px minmax(0,1fr);align-items:start;gap:7px;min-width:0;max-width:100%}
 .perf-legend-label>span:last-child{min-width:0;overflow-wrap:anywhere;line-height:1.4}
-.perf-legend .perf-dot{flex:0 0 9px;margin-top:4px}
-.perf-legend-values{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:5px 12px;flex:0 1 auto;min-width:0;max-width:100%;margin-left:auto}
-.perf-legend-values strong,.perf-legend-values small{white-space:normal;overflow-wrap:anywhere;text-align:right;font-variant-numeric:tabular-nums}
-.perf-legend-values small{min-width:34px}
+.perf-legend .perf-dot{width:9px;height:9px;margin-top:4px}
+.perf-legend-values{display:grid;grid-template-columns:minmax(3ch,max-content) minmax(4.5ch,max-content);align-items:baseline;justify-self:end;gap:12px;min-width:0;max-width:100%}
+.perf-legend-values strong,.perf-legend-values small{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.perf-legend-values small{min-width:0}
+@container performance-legend (max-width:230px){
+  .perf-legend>div{grid-template-columns:minmax(0,1fr)}
+  .perf-legend-values{justify-self:end}
+}
+.law-portfolio>div:last-child{min-width:0}
 .module-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}
 .module-summary-main{flex:1 1 360px;min-width:0;max-width:100%}
 .module-pie-layout{max-width:none}
