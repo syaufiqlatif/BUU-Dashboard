@@ -1,0 +1,19 @@
+name: Workspace regression
+on:
+  push:
+    branches: ['upgrade/v3-smart-workspace']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node test.js
+      - run: node --check workspace-v3.js && node --check workspace-install.js && node --check workspace-sw.js
+      - run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
