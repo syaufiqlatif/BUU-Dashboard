@@ -1,7 +1,7 @@
 name: Workspace regression
 on:
   push:
-    branches: ['upgrade/v3-smart-workspace']
+    branches: ['upgrade/v3-smart-workspace', 'upgrade/v3-ux-refinement']
   pull_request:
     branches: [main]
 permissions:
