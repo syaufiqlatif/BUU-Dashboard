@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.register('./workspace-sw.js').catch(e=>console.warn('Offline fallback unavailable',e));}
