@@ -17,3 +17,6 @@ jobs:
       - run: node test.js
       - run: node --check workspace-v3.js && node --check workspace-install.js && node --check workspace-sw.js
       - run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node browser-test.cjs
