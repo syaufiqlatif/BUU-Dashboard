@@ -1,0 +1,26 @@
+name: Workspace regression
+on:
+  push:
+    branches: ['upgrade/v3-smart-workspace']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node test.js
+      - run: node --check workspace-v3.js && node --check workspace-install.js && node --check workspace-sw.js
+      - run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node browser-test.cjs
+      - run: |
+          python3 -m http.server 8765 &
+          for i in {1..20}; do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
+          node workspace-test.cjs
